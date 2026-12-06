@@ -1,0 +1,25 @@
+name: Garder Supabase actif
+
+# Supabase met en pause les projets gratuits sans activité pendant 7 jours.
+# Cette tâche lit les actus une fois par jour pour garder la base active.
+
+on:
+  schedule:
+    - cron: '17 7 * * *' # tous les jours vers 8h17 (heure de Paris)
+  workflow_dispatch: # bouton « Run workflow » pour la lancer à la main
+
+jobs:
+  ping:
+    name: Lire les actus
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      # Adresse et clé publiques : ce sont les mêmes que celles déjà incluses dans le site.
+      SUPABASE_URL: https://bjtkyzceswehnuoxdfxf.supabase.co
+      SUPABASE_PUBLISHABLE_KEY: sb_publishable_XFcVMD-e12MrWr4CTeEjQA_UNPqh6ga
+    steps:
+      - name: Interroger la base
+        run: |
+          curl --fail --silent --show-error --retry 3 --retry-delay 10 \
+            "$SUPABASE_URL/rest/v1/posts?select=id&limit=1" \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY"
